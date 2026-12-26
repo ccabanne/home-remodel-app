@@ -1,0 +1,391 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  CheckCircle2,
+  FileUp,
+  Loader2,
+  Mail,
+  Upload,
+  AlertCircle,
+} from "lucide-react";
+
+export interface UploadedDocumentSummary {
+  id: string;
+  title: string;
+  category: string;
+  room: string;
+  vendor: string | null;
+  blobUrl: string;
+  uploadedAt: string;
+  chunkCount: number;
+}
+
+interface DocumentUploaderProps {
+  onUploaded?: (doc: UploadedDocumentSummary, usedFallback: boolean) => void;
+}
+
+const CATEGORIES = [
+  { value: "contract", label: "Contractor Agreement" },
+  { value: "layout", label: "Layout / Plan PDF" },
+  { value: "appliance_spec", label: "Appliance Spec Sheet" },
+  { value: "material_spec", label: "Material / Finish Spec" },
+  { value: "email_export", label: "Email Thread" },
+  { value: "permit", label: "Permit / Inspection" },
+];
+
+const ROOMS = [
+  { value: "kitchen", label: "Kitchen" },
+  { value: "master_bath", label: "Master Bath" },
+  { value: "general", label: "General" },
+];
+
+export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
+  const [mode, setMode] = useState<"file" | "email">("file");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("layout");
+  const [room, setRoom] = useState("kitchen");
+  const [vendor, setVendor] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [emailText, setEmailText] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleModeSwitch = (next: "file" | "email") => {
+    setMode(next);
+    setError(null);
+    setSuccess(null);
+    if (next === "email" && category === "layout") {
+      setCategory("email_export");
+    } else if (next === "file" && category === "email_export") {
+      setCategory("layout");
+    }
+  };
+
+  const handleFileSelect = (selected: File | null) => {
+    if (!selected) return;
+    setFile(selected);
+    setError(null);
+    setSuccess(null);
+    if (!title.trim()) {
+      setTitle(selected.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+    setUploading(true);
+
+    try {
+      let res: Response;
+      if (mode === "file") {
+        if (!file) {
+          setError("Select or drop a PDF file before uploading.");
+          setUploading(false);
+          return;
+        }
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("title", title.trim() || file.name.replace(/\.[^.]+$/, ""));
+        formData.append("category", category);
+        formData.append("room", room);
+        if (vendor.trim()) formData.append("vendor", vendor.trim());
+
+        res = await fetch("/api/documents", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        if (!title.trim()) {
+          setError("Enter a title for the email thread.");
+          setUploading(false);
+          return;
+        }
+        if (!emailText.trim()) {
+          setError("Paste the email thread text to index.");
+          setUploading(false);
+          return;
+        }
+        res = await fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: title.trim(),
+            category,
+            room,
+            vendor: vendor.trim() || null,
+            text: emailText.trim(),
+          }),
+        });
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Upload failed.");
+      }
+
+      const summary: UploadedDocumentSummary = {
+        ...data.document,
+        chunkCount: data.chunkCount ?? 1,
+      };
+      setSuccess(
+        `Indexed "${summary.title}" into ${summary.chunkCount} vector chunk${summary.chunkCount === 1 ? "" : "s"}${
+          data.usedMultimodalFallback ? " (via multimodal layout extraction)" : ""
+        }.`
+      );
+      setTitle("");
+      setVendor("");
+      setFile(null);
+      setEmailText("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      onUploaded?.(summary, Boolean(data.usedMultimodalFallback));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload document.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="uploader-heading"
+      className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="uploader-heading"
+          className="text-sm font-semibold text-[#181A1F]"
+        >
+          Add to Document Vault
+        </h2>
+        <div
+          className="inline-flex rounded-lg border border-[#E5E3DD] bg-[#F3F1EC] p-0.5 text-xs font-medium"
+          role="tablist"
+          aria-label="Upload mode"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "file"}
+            onClick={() => handleModeSwitch("file")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
+              mode === "file"
+                ? "bg-white text-[#181A1F] shadow-2xs"
+                : "text-[#535862] hover:text-[#181A1F]"
+            }`}
+          >
+            <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>PDF File</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "email"}
+            onClick={() => handleModeSwitch("email")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
+              mode === "email"
+                ? "bg-white text-[#181A1F] shadow-2xs"
+                : "text-[#535862] hover:text-[#181A1F]"
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Paste Email</span>
+          </button>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        {mode === "file" ? (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const dropped = e.dataTransfer.files?.[0];
+              if (dropped) handleFileSelect(dropped);
+            }}
+            className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+              dragging
+                ? "border-[#1E4E79] bg-[#EAF1F7]"
+                : "border-[#CFCCC4] bg-[#FAFAF8] hover:border-[#1E4E79]/60"
+            }`}
+          >
+            <Upload
+              className="mb-2 h-6 w-6 text-[#1E4E79]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium text-[#181A1F]">
+              {file ? file.name : "Drop a PDF here or choose a file"}
+            </p>
+            <p className="mt-0.5 text-xs text-[#6F7580]">
+              {file
+                ? `${(file.size / 1024).toFixed(1)} KB • Ready to chunk & embed`
+                : "Contracts, architectural layouts, permits, or appliance specs (max 20 MB)"}
+            </p>
+            <input
+              ref={fileInputRef}
+              id="doc-file"
+              type="file"
+              accept=".pdf,application/pdf,text/plain"
+              className="sr-only"
+              onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-3 rounded-md border border-[#E5E3DD] bg-white px-3 py-1.5 text-xs font-medium text-[#181A1F] hover:bg-[#F3F1EC]"
+            >
+              {file ? "Change file" : "Browse PDF"}
+            </button>
+          </div>
+        ) : (
+          <div>
+            <label
+              htmlFor="email-thread-text"
+              className="mb-1 block text-xs font-medium text-[#535862]"
+            >
+              Email Thread Text
+            </label>
+            <textarea
+              id="email-thread-text"
+              rows={5}
+              required
+              value={emailText}
+              onChange={(e) => setEmailText(e.target.value)}
+              placeholder="Paste the Gmail thread with Century Bay Builders or Divino Arc..."
+              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+            />
+            <span className="field-error">
+              Paste the email content to index it into the vault.
+            </span>
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="doc-title"
+            className="mb-1 block text-xs font-medium text-[#535862]"
+          >
+            Document Title
+          </label>
+          <input
+            id="doc-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required={mode === "email"}
+            placeholder="e.g. Divino Arc Kitchen Layout Rev 3"
+            className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+          />
+          <span className="field-error">Enter a document title.</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label
+              htmlFor="doc-room"
+              className="mb-1 block text-xs font-medium text-[#535862]"
+            >
+              Room
+            </label>
+            <select
+              id="doc-room"
+              value={room}
+              onChange={(e) => setRoom(e.target.value)}
+              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-2.5 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+            >
+              {ROOMS.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="doc-category"
+              className="mb-1 block text-xs font-medium text-[#535862]"
+            >
+              Category
+            </label>
+            <select
+              id="doc-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-2.5 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="doc-vendor"
+              className="mb-1 block text-xs font-medium text-[#535862]"
+            >
+              Vendor (optional)
+            </label>
+            <input
+              id="doc-vendor"
+              type="text"
+              value={vendor}
+              onChange={(e) => setVendor(e.target.value)}
+              placeholder="Century Bay Builders"
+              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-3 py-2 text-xs text-[#B42318]"
+          >
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {success && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-lg border border-[#ABEFC6] bg-[#E9F3EE] px-3 py-2 text-xs text-[#2E6F4E]"
+          >
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{success}</span>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={uploading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E4E79] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#173D60] disabled:opacity-60"
+        >
+          {uploading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Uploading &amp; Embedding…</span>
+            </>
+          ) : (
+            <>
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              <span>Upload &amp; Index into Vault</span>
+            </>
+          )}
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -1,0 +1,299 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #fafaf8;
+  --bg-card: #ffffff;
+  --bg-subtle: #f3f1ec;
+  --border-color: #e5e3dd;
+  --border-strong: #cfccc4;
+  --ink-primary: #181a1f;
+  --ink-secondary: #535862;
+  --ink-muted: #6f7580;
+  --accent-blue: #1e4e79;
+  --accent-blue-hover: #173d60;
+  --accent-blue-soft: #eaf1f7;
+  --accent-amber: #c26d2d;
+  --accent-amber-soft: #fdf2e9;
+  --accent-sage: #2e6f4e;
+  --accent-sage-soft: #e9f3ee;
+  --accent-red: #b42318;
+  --accent-red-soft: #fef3f2;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family:
+    var(--font-inter),
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visually hidden utility keeping content accessible to screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Modern Web Guidance: Native modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  box-shadow: 0 24px 60px rgba(24, 26, 31, 0.18);
+  padding: 0;
+  max-block-size: min(90dvh, 860px);
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: rgba(24, 26, 31, 0.42);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Modern Web Guidance: Post-interaction form validation */
+:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--accent-red);
+  background-color: #fffbfa;
+}
+
+.field-error {
+  display: none;
+  color: var(--accent-red);
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+:is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: block;
+}
+
+/* Modern Web Guidance: Responsive Site Navbar */
+.site-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+}
+
+.site-header .header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.site-header .menu-button {
+  anchor-name: --menu-button;
+}
+
+.site-header .site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(82dvw, 20rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 5rem);
+  margin-block-start: 0.5rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  box-shadow: 0 12px 32px rgba(24, 26, 31, 0.14);
+}
+
+@supports not selector(:popover-open) {
+  .site-header [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.site-header .site-menu:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.site-header .nav-link[aria-current="page"] {
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent-blue);
+}
+
+@media (forced-colors: active) {
+  .site-header .nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-header .menu-button {
+    display: none;
+  }
+
+  .site-header .site-menu {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header .site-menu::backdrop {
+    display: none;
+  }
+}
+
+/* Modern Web Guidance: Responsive Comparison Table with sticky headers & container query stack */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(680px, 78dvh);
+  container-type: inline-size;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.comparison-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+}
+
+.comparison-table thead th {
+  padding: 0.75rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.comparison-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-card);
+  padding: 0.875rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+  min-inline-size: 12.5rem;
+}
+
+.comparison-table tbody td {
+  padding: 0.875rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.comparison-table tbody tr:last-child th,
+.comparison-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@container (width < 640px) {
+  .comparison-table,
+  .comparison-table thead,
+  .comparison-table tbody,
+  .comparison-table tr,
+  .comparison-table th,
+  .comparison-table td {
+    display: block;
+  }
+
+  .comparison-table thead {
+    display: none;
+  }
+
+  .comparison-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.625rem;
+    overflow: hidden;
+  }
+
+  .comparison-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .comparison-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .comparison-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+}
+
+/* Relocation band hatched pattern */
+.relocation-band-pattern {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(194, 109, 45, 0.14),
+    rgba(194, 109, 45, 0.14) 8px,
+    rgba(194, 109, 45, 0.06) 8px,
+    rgba(194, 109, 45, 0.06) 16px
+  );
+  border-inline: 2px dashed rgba(194, 109, 45, 0.65);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
