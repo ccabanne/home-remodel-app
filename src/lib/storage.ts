@@ -17,6 +17,51 @@ export function getLocalBlobsDir(): string {
   return path.resolve(process.cwd(), ".local-blobs");
 }
 
+export const MAX_BLOB_BYTES = 250 * 1024 * 1024; // 250 MB
+
+export function isAllowedBlobUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host.endsWith(".public.blob.vercel-storage.com") ||
+      host.endsWith(".blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchBlobBuffer(
+  blobUrl: string,
+  maxBytes: number = MAX_BLOB_BYTES
+): Promise<Buffer> {
+  if (!isAllowedBlobUrl(blobUrl)) {
+    throw new Error("Invalid blob URL host. Only Vercel Blob HTTPS URLs are allowed.");
+  }
+
+  const res = await fetch(blobUrl);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch uploaded file from storage (${res.status}).`);
+  }
+
+  const contentLength = Number(res.headers.get("content-length") ?? 0);
+  if (contentLength > maxBytes) {
+    throw new Error("Uploaded file exceeds the 250 MB maximum size.");
+  }
+
+  const arrayBuffer = await res.arrayBuffer();
+  if (arrayBuffer.byteLength === 0) {
+    throw new Error("Uploaded file is empty.");
+  }
+  if (arrayBuffer.byteLength > maxBytes) {
+    throw new Error("Uploaded file exceeds the 250 MB maximum size.");
+  }
+
+  return Buffer.from(arrayBuffer);
+}
+
 function sanitizeFilename(name: string): string {
   const base = path.basename(name).replace(/[^a-zA-Z0-9._-]/g, "-");
   return base || "document.bin";

@@ -1,5 +1,5 @@
-import { GoogleGenAI } from "@google/genai";
-import { and, eq, sql } from "drizzle-orm";
+import { createPartFromUri, GoogleGenAI, type Part } from "@google/genai";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   documentChunks,
@@ -9,11 +9,14 @@ import {
   type DocumentRow,
 } from "@/db/schema";
 import { chunkText, needsMultimodalFallback } from "@/lib/chunking";
-import { uploadFileBlob } from "@/lib/storage";
+import { iteratePdfBatches } from "@/lib/pdf-split";
+import { deleteFileBlob, uploadFileBlob } from "@/lib/storage";
 
 export const EMBEDDING_DIMENSION = 768;
-export const EMBEDDING_MODEL = "text-embedding-004";
-export const CHAT_MODEL = "gemini-2.5-flash";
+export const EMBEDDING_MODEL =
+  process.env.GEMINI_EMBEDDING_MODEL ?? "gemini-embedding-001";
+export const CHAT_MODEL =
+  process.env.GEMINI_CHAT_MODEL ?? "gemini-4-neon";
 
 export function isLocalAiMockEnabled(): boolean {
   return (
@@ -105,7 +108,9 @@ export async function embedText(text: string): Promise<number[]> {
   return values;
 }
 
-export async function extractRawPdfText(buffer: Buffer): Promise<string> {
+export async function extractRawPdfData(
+  buffer: Buffer
+): Promise<{ text: string; numpages: number }> {
   // Import the internal parser directly to skip pdf-parse's debug fixture loader.
   const pdfParseModule = (await import("pdf-parse/lib/pdf-parse.js")) as unknown as
     | ((data: Buffer) => Promise<{ text: string; numpages: number }>)
@@ -117,7 +122,65 @@ export async function extractRawPdfText(buffer: Buffer): Promise<string> {
       : pdfParseModule.default;
 
   const parsed = await pdfParse(buffer);
-  return parsed.text ?? "";
+  return {
+    text: parsed.text ?? "",
+    numpages: parsed.numpages ?? 1,
+  };
+}
+
+export async function extractRawPdfText(buffer: Buffer): Promise<string> {
+  const data = await extractRawPdfData(buffer);
+  return data.text;
+}
+
+const INLINE_PDF_MAX_BYTES = 12 * 1024 * 1024; // 12 MB inline limit; larger PDFs use Gemini Files API
+
+/**
+ * Provides a Gemini PDF content Part using inline base64 for smaller PDFs (<= 12 MB)
+ * and the Gemini Files API (with automatic cleanup) for larger design PDFs.
+ */
+export async function withGeminiPdfPart<T>(
+  ai: GoogleGenAI,
+  buffer: Buffer,
+  displayName: string,
+  fn: (part: Part) => Promise<T>
+): Promise<T> {
+  if (buffer.length <= INLINE_PDF_MAX_BYTES) {
+    return fn({
+      inlineData: {
+        mimeType: "application/pdf",
+        data: buffer.toString("base64"),
+      },
+    });
+  }
+
+  const uploaded = await ai.files.upload({
+    file: new Blob([new Uint8Array(buffer)], { type: "application/pdf" }),
+    config: {
+      mimeType: "application/pdf",
+      displayName,
+    },
+  });
+
+  try {
+    let activeFile = uploaded;
+    let attempts = 0;
+    while (activeFile.state === "PROCESSING" && activeFile.name && attempts < 20) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      activeFile = await ai.files.get({ name: activeFile.name });
+      attempts++;
+    }
+    if (!activeFile.uri || activeFile.state === "FAILED") {
+      throw new Error("Gemini failed to process the uploaded PDF file.");
+    }
+    return await fn(
+      createPartFromUri(activeFile.uri, activeFile.mimeType ?? "application/pdf")
+    );
+  } finally {
+    if (uploaded.name) {
+      await ai.files.delete({ name: uploaded.name }).catch(() => undefined);
+    }
+  }
 }
 
 export async function extractPdfTextWithFallback(
@@ -125,13 +188,16 @@ export async function extractPdfTextWithFallback(
   title: string
 ): Promise<{ text: string; usedMultimodalFallback: boolean }> {
   let rawText = "";
+  let pageCount = 1;
   try {
-    rawText = await extractRawPdfText(buffer);
+    const parsed = await extractRawPdfData(buffer);
+    rawText = parsed.text;
+    pageCount = parsed.numpages;
   } catch (err) {
     console.warn("pdf-parse failed, attempting multimodal fallback:", err);
   }
 
-  if (!needsMultimodalFallback(rawText)) {
+  if (!needsMultimodalFallback(rawText, pageCount)) {
     return { text: rawText, usedMultimodalFallback: false };
   }
 
@@ -143,31 +209,46 @@ export async function extractPdfTextWithFallback(
   }
 
   const ai = getGenAiClient();
-  const response = await ai.models.generateContent({
-    model: CHAT_MODEL,
-    contents: [
-      {
-        role: "user",
-        parts: [
+  const sections: string[] = [];
+
+  for await (const batch of iteratePdfBatches(buffer)) {
+    const isMultiBatch = batch.totalPages > 1 && (batch.startPage > 1 || batch.endPage < batch.totalPages);
+    const batchLabel = isMultiBatch
+      ? `${title} (pages ${batch.startPage}-${batch.endPage})`
+      : title;
+
+    const response = await withGeminiPdfPart(ai, batch.buffer, batchLabel, (pdfPart) =>
+      ai.models.generateContent({
+        model: CHAT_MODEL,
+        contents: [
           {
-            inlineData: {
-              mimeType: "application/pdf",
-              data: buffer.toString("base64"),
-            },
-          },
-          {
-            text: [
-              `Extract all textual notes, measurements, dimensions (W x D x H), clearances, cutout callouts, CFM/venting requirements, plumbing/electrical notes, and vendor/model labels from this renovation PDF titled "${title}".`,
-              "Preserve exact numbers and units (inches, feet, CFM, amps, volts).",
-              "Format clearly with headings so each section is searchable for layout constraint checks.",
-            ].join("\n"),
+            role: "user",
+            parts: [
+              pdfPart,
+              {
+                text: [
+                  `Extract all textual notes, measurements, dimensions (W x D x H), clearances, cutout callouts, CFM/venting requirements, plumbing/electrical notes, and vendor/model labels from this renovation PDF titled "${batchLabel}".`,
+                  "Preserve exact numbers and units (inches, feet, CFM, amps, volts).",
+                  "Format clearly with headings so each section is searchable for layout constraint checks.",
+                ].join("\n"),
+              },
+            ],
           },
         ],
-      },
-    ],
-  });
+      })
+    );
 
-  const summary = response.text?.trim() ?? "";
+    const batchText = response.text?.trim() ?? "";
+    if (batchText) {
+      sections.push(
+        isMultiBatch
+          ? `## Pages ${batch.startPage}–${batch.endPage}\n${batchText}`
+          : batchText
+      );
+    }
+  }
+
+  const summary = sections.join("\n\n").trim();
   return {
     text: summary || rawText,
     usedMultimodalFallback: true,
@@ -183,6 +264,7 @@ export interface IngestDocumentInput {
   contentType: string;
   buffer: Buffer;
   preExtractedText?: string;
+  existingBlobUrl?: string;
 }
 
 export interface IngestDocumentResult {
@@ -194,7 +276,10 @@ export interface IngestDocumentResult {
 export async function ingestDocument(
   input: IngestDocumentInput
 ): Promise<IngestDocumentResult> {
-  const blob = await uploadFileBlob(input.filename, input.buffer, input.contentType);
+  const uploadedFresh = !input.existingBlobUrl;
+  const blobUrl = input.existingBlobUrl
+    ? input.existingBlobUrl
+    : (await uploadFileBlob(input.filename, input.buffer, input.contentType)).url;
 
   let text = input.preExtractedText ?? "";
   let usedMultimodalFallback = false;
@@ -213,6 +298,32 @@ export async function ingestDocument(
   const chunksToStore =
     chunks.length > 0 ? chunks : [`Document: ${input.title}`];
 
+  let embeddedChunks: Array<{
+    chunkIndex: number;
+    content: string;
+    embedding: number[];
+  }>;
+  try {
+    embeddedChunks = [];
+    const CONCURRENCY = 4;
+    for (let i = 0; i < chunksToStore.length; i += CONCURRENCY) {
+      const slice = chunksToStore.slice(i, i + CONCURRENCY);
+      const batch = await Promise.all(
+        slice.map(async (content, offset) => ({
+          chunkIndex: i + offset,
+          content,
+          embedding: await embedText(content),
+        }))
+      );
+      embeddedChunks.push(...batch);
+    }
+  } catch (err) {
+    if (uploadedFresh) {
+      await deleteFileBlob(blobUrl);
+    }
+    throw err;
+  }
+
   const db = await getDb();
 
   const [doc] = await db
@@ -222,33 +333,22 @@ export async function ingestDocument(
       category: input.category,
       room: input.room,
       vendor: input.vendor?.trim() || null,
-      blobUrl: blob.url,
+      blobUrl,
     })
     .returning();
 
-  const chunkValues: Array<{
-    documentId: string;
-    chunkIndex: number;
-    content: string;
-    embedding: number[];
-  }> = [];
-
-  for (let i = 0; i < chunksToStore.length; i++) {
-    const content = chunksToStore[i];
-    const embedding = await embedText(content);
-    chunkValues.push({
+  await db.insert(documentChunks).values(
+    embeddedChunks.map((chunk) => ({
       documentId: doc.id,
-      chunkIndex: i,
-      content,
-      embedding,
-    });
-  }
-
-  await db.insert(documentChunks).values(chunkValues);
+      chunkIndex: chunk.chunkIndex,
+      content: chunk.content,
+      embedding: chunk.embedding,
+    }))
+  );
 
   return {
     document: doc,
-    chunkCount: chunkValues.length,
+    chunkCount: embeddedChunks.length,
     usedMultimodalFallback,
   };
 }
@@ -278,7 +378,12 @@ export async function searchSimilarChunks(params: {
   const vecLiteral = toVectorLiteral(queryEmbedding);
 
   const filters = [];
-  if (params.room) filters.push(eq(documents.room, params.room));
+  if (params.room === "kitchen" || params.room === "master_bath") {
+    // Always include "general" (all-rooms) documents in room-scoped queries & layout checks.
+    filters.push(inArray(documents.room, [params.room, "general"]));
+  } else if (params.room === "general") {
+    filters.push(eq(documents.room, "general"));
+  }
   if (params.category) filters.push(eq(documents.category, params.category));
 
   const distanceExpr = sql<number>`${documentChunks.embedding} <=> ${vecLiteral}::vector`;
@@ -400,7 +505,7 @@ function buildMockRagResponse(question: string, chunks: RetrievedChunk[]): strin
     lines.push(`- [${c.title}] (${c.room.replace("_", " ")}): "${snippet}${c.content.length > 220 ? "…" : ""}"`);
   }
   lines.push("");
-  lines.push("_Note: Local AI mock mode is active. Connect GEMINI_API_KEY for full Gemini 2.5 Flash reasoning._");
+  lines.push("_Note: Local AI mock mode is active. Connect GEMINI_API_KEY for full Gemini 4 Neon reasoning._");
 
   return lines.join("\n");
 }

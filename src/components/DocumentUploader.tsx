@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { upload } from "@vercel/blob/client";
 import {
   CheckCircle2,
   FileUp,
@@ -9,6 +10,24 @@ import {
   Upload,
   AlertCircle,
 } from "lucide-react";
+
+async function parseJsonSafe(res: Response): Promise<Record<string, unknown>> {
+  const raw = await res.text();
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return {
+      error: res.ok
+        ? "Unexpected non-JSON response from server."
+        : `Server error (${res.status}): ${raw.slice(0, 140)}`,
+    };
+  }
+}
+
+function sanitizeUploadName(name: string): string {
+  return name.replace(/[^a-zA-Z0-9._-]/g, "-") || "document.pdf";
+}
 
 export interface UploadedDocumentSummary {
   id: string;
@@ -50,6 +69,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
   const [emailText, setEmailText] = useState("");
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [statusLabel, setStatusLabel] = useState("Uploading…");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,17 +109,68 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           setUploading(false);
           return;
         }
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("title", title.trim() || file.name.replace(/\.[^.]+$/, ""));
-        formData.append("category", category);
-        formData.append("room", room);
-        if (vendor.trim()) formData.append("vendor", vendor.trim());
+        const resolvedTitle = title.trim() || file.name.replace(/\.[^.]+$/, "");
+        const resolvedContentType = file.type || "application/pdf";
 
-        res = await fetch("/api/documents", {
-          method: "POST",
-          body: formData,
-        });
+        if (file.size > 250 * 1024 * 1024) {
+          setError("File must be under 250 MB.");
+          setUploading(false);
+          return;
+        }
+
+        // Upload directly from browser to Vercel Blob (bypasses 4.5 MB Serverless body limit)
+        let directBlobUrl: string | null = null;
+        try {
+          setStatusLabel("Uploading PDF to storage…");
+          const blob = await upload(
+            `renovation/${sanitizeUploadName(file.name)}`,
+            file,
+            {
+              access: "public",
+              handleUploadUrl: "/api/blob/upload",
+              multipart: file.size > 4 * 1024 * 1024,
+            }
+          );
+          directBlobUrl = blob.url;
+        } catch (uploadErr) {
+          const msg = uploadErr instanceof Error ? uploadErr.message : "";
+          const isNotConfigured = msg.includes("not configured") || msg.includes("503");
+          if (!isNotConfigured || file.size > 4 * 1024 * 1024) {
+            throw uploadErr;
+          }
+        }
+
+        setStatusLabel(
+          file.size > 40 * 1024 * 1024
+            ? "Extracting pages & indexing into vault…"
+            : "Extracting & indexing into vault…"
+        );
+        if (directBlobUrl) {
+          res = await fetch("/api/documents", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              blobUrl: directBlobUrl,
+              filename: file.name,
+              contentType: resolvedContentType,
+              title: resolvedTitle,
+              category,
+              room,
+              vendor: vendor.trim() || null,
+            }),
+          });
+        } else {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("title", resolvedTitle);
+          formData.append("category", category);
+          formData.append("room", room);
+          if (vendor.trim()) formData.append("vendor", vendor.trim());
+          res = await fetch("/api/documents", {
+            method: "POST",
+            body: formData,
+          });
+        }
       } else {
         if (!title.trim()) {
           setError("Enter a title for the email thread.");
@@ -111,6 +182,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           setUploading(false);
           return;
         }
+        setStatusLabel("Indexing email thread…");
         res = await fetch("/api/documents", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -124,14 +196,16 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         });
       }
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        throw new Error(data.error || "Upload failed.");
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Upload failed."
+        );
       }
 
       const summary: UploadedDocumentSummary = {
-        ...data.document,
-        chunkCount: data.chunkCount ?? 1,
+        ...(data.document as UploadedDocumentSummary),
+        chunkCount: typeof data.chunkCount === "number" ? data.chunkCount : 1,
       };
       setSuccess(
         `Indexed "${summary.title}" into ${summary.chunkCount} vector chunk${summary.chunkCount === 1 ? "" : "s"}${
@@ -229,7 +303,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             <p className="mt-0.5 text-xs text-ink-muted">
               {file
                 ? `${(file.size / 1024).toFixed(1)} KB • Ready to chunk & embed`
-                : "Contracts, architectural layouts, permits, or appliance specs (max 20 MB)"}
+                : "Contracts, architectural layouts, permits, or appliance specs (max 250 MB)"}
             </p>
             <input
               ref={fileInputRef}
@@ -376,7 +450,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           {uploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Uploading &amp; Embedding…</span>
+              <span>{statusLabel}</span>
             </>
           ) : (
             <>

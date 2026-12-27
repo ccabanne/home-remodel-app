@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { GoogleGenAI } from "@google/genai";
-import { extractRawPdfText, isLocalAiMockEnabled } from "@/lib/rag";
+import {
+  CHAT_MODEL,
+  extractPdfTextWithFallback,
+  extractRawPdfText,
+  isLocalAiMockEnabled,
+  withGeminiPdfPart,
+} from "@/lib/rag";
+import { GEMINI_HARD_PDF_BYTES } from "@/lib/pdf-split";
 
 export const ExtractedSpecSchema = z.object({
   name: z.string().nullable().default(null),
@@ -129,40 +136,40 @@ export async function extractSpecFromPdf(
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: [
-      {
-        role: "user",
-        parts: [
-          {
-            inlineData: {
-              mimeType: "application/pdf",
-              data: buffer.toString("base64"),
-            },
-          },
-          {
-            text: [
-              `Extract appliance or renovation material specifications from "${filename}".`,
-              "Return a single JSON object with these exact keys:",
-              "- name (string or null): short product name",
-              "- brand_model (string or null): brand and exact model number",
-              "- category (string or null): e.g. Range Hood, Refrigerator, Range, Dishwasher, Vanity, Tile, Faucet",
-              "- price_usd (number or null): MSRP or quoted USD price if present",
-              "- width_in (number or null): overall width in inches",
-              "- depth_in (number or null): overall depth in inches",
-              "- height_in (number or null): overall height in inches",
-              "- cutout_notes (string or null): concise summary of cutout dimensions, clearances, duct/CFM, electrical/plumbing requirements",
-              "Use null for any value not explicitly stated in the PDF. Output ONLY valid JSON.",
-            ].join("\n"),
-          },
-        ],
-      },
-    ],
-    config: {
-      responseMimeType: "application/json",
-    },
-  });
+  const schemaPrompt = [
+    `Extract appliance or renovation material specifications from "${filename}".`,
+    "Return a single JSON object with these exact keys:",
+    "- name (string or null): short product name",
+    "- brand_model (string or null): brand and exact model number",
+    "- category (string or null): e.g. Range Hood, Refrigerator, Range, Dishwasher, Vanity, Tile, Faucet",
+    "- price_usd (number or null): MSRP or quoted USD price if present",
+    "- width_in (number or null): overall width in inches",
+    "- depth_in (number or null): overall depth in inches",
+    "- height_in (number or null): overall height in inches",
+    "- cutout_notes (string or null): concise summary of cutout dimensions, clearances, duct/CFM, electrical/plumbing requirements",
+    "Use null for any value not explicitly stated in the PDF. Output ONLY valid JSON.",
+  ].join("\n");
+
+  const response =
+    buffer.length <= GEMINI_HARD_PDF_BYTES
+      ? await withGeminiPdfPart(ai, buffer, filename, (pdfPart) =>
+          ai.models.generateContent({
+            model: CHAT_MODEL,
+            contents: [{ role: "user", parts: [pdfPart, { text: schemaPrompt }] }],
+            config: { responseMimeType: "application/json" },
+          })
+        )
+      : await (async () => {
+          const { text: extractedText } = await extractPdfTextWithFallback(
+            buffer,
+            filename
+          );
+          return ai.models.generateContent({
+            model: CHAT_MODEL,
+            contents: `${schemaPrompt}\n\nExtracted PDF contents:\n${extractedText}`,
+            config: { responseMimeType: "application/json" },
+          });
+        })();
 
   const text = response.text;
   if (!text) {

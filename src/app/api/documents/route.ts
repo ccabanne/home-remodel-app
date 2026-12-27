@@ -10,7 +10,9 @@ import {
 } from "@/db/schema";
 import { requireApiSession } from "@/lib/auth";
 import { ingestDocument } from "@/lib/rag";
-import { deleteFileBlob } from "@/lib/storage";
+import { deleteFileBlob, fetchBlobBuffer, isAllowedBlobUrl, MAX_BLOB_BYTES } from "@/lib/storage";
+
+export const maxDuration = 300;
 
 const DocumentMetaSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
@@ -19,7 +21,15 @@ const DocumentMetaSchema = z.object({
   vendor: z.string().trim().max(120).optional().nullable(),
 });
 
-const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
+const DocumentPatchSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(1, "Title is required").max(200).optional(),
+  category: z.enum(documentCategoryEnum.enumValues).optional(),
+  room: z.enum(documentRoomEnum.enumValues).optional(),
+  vendor: z.string().trim().max(120).optional().nullable(),
+});
+
+const MAX_UPLOAD_BYTES = MAX_BLOB_BYTES; // 250 MB
 
 export async function GET(request: Request) {
   const { response } = await requireApiSession();
@@ -111,7 +121,7 @@ export async function POST(request: Request) {
 
       if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
         return NextResponse.json(
-          { error: "File must be non-empty and under 20 MB." },
+          { error: "File must be non-empty and under 250 MB." },
           { status: 400 }
         );
       }
@@ -142,7 +152,7 @@ export async function POST(request: Request) {
       return NextResponse.json(result, { status: 201 });
     }
 
-    // JSON payload for pasted email threads or plain-text notes
+    // JSON payload for direct Vercel Blob uploads or pasted email threads
     const body = (await request.json()) as Record<string, unknown>;
     const meta = DocumentMetaSchema.safeParse({
       title: body.title,
@@ -150,7 +160,6 @@ export async function POST(request: Request) {
       room: body.room ?? "general",
       vendor: typeof body.vendor === "string" ? body.vendor : null,
     });
-    const textContent = typeof body.text === "string" ? body.text.trim() : "";
 
     if (!meta.success) {
       return NextResponse.json(
@@ -158,6 +167,44 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    if (typeof body.blobUrl === "string" && body.blobUrl.trim()) {
+      const blobUrl = body.blobUrl.trim();
+      if (!isAllowedBlobUrl(blobUrl)) {
+        return NextResponse.json(
+          { error: "Invalid blob URL. Only Vercel Blob HTTPS URLs are allowed." },
+          { status: 400 }
+        );
+      }
+      const filename =
+        typeof body.filename === "string" && body.filename.trim()
+          ? body.filename.trim()
+          : `${meta.data.title}.pdf`;
+      const mimeType =
+        typeof body.contentType === "string" && body.contentType.trim()
+          ? body.contentType.trim()
+          : "application/pdf";
+
+      const buffer = await fetchBlobBuffer(blobUrl, MAX_UPLOAD_BYTES);
+      try {
+        const result = await ingestDocument({
+          title: meta.data.title,
+          category: meta.data.category,
+          room: meta.data.room,
+          vendor: meta.data.vendor,
+          filename,
+          contentType: mimeType,
+          buffer,
+          existingBlobUrl: blobUrl,
+        });
+        return NextResponse.json(result, { status: 201 });
+      } catch (err) {
+        await deleteFileBlob(blobUrl);
+        throw err;
+      }
+    }
+
+    const textContent = typeof body.text === "string" ? body.text.trim() : "";
     if (!textContent) {
       return NextResponse.json(
         { error: "Email or document text content is required." },
@@ -188,6 +235,57 @@ export async function POST(request: Request) {
     const message =
       err instanceof Error ? err.message : "Failed to ingest document.";
     return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  const { response } = await requireApiSession();
+  if (response) return response;
+
+  try {
+    const body = await request.json();
+    const parsed = DocumentPatchSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid document metadata update.", details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const { id, ...fields } = parsed.data;
+    const updateData: Record<string, unknown> = {};
+    if (fields.title !== undefined) updateData.title = fields.title;
+    if (fields.category !== undefined) updateData.category = fields.category;
+    if (fields.room !== undefined) updateData.room = fields.room;
+    if (fields.vendor !== undefined) {
+      updateData.vendor = fields.vendor?.trim() || null;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json(
+        { error: "No fields provided to update." },
+        { status: 400 }
+      );
+    }
+
+    const db = await getDb();
+    const [updated] = await db
+      .update(documents)
+      .set(updateData)
+      .where(eq(documents.id, id))
+      .returning();
+
+    if (!updated) {
+      return NextResponse.json({ error: "Document not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ document: updated });
+  } catch (err) {
+    console.error("PATCH /api/documents failed:", err);
+    return NextResponse.json(
+      { error: "Failed to update document metadata." },
+      { status: 500 }
+    );
   }
 }
 

@@ -1,10 +1,10 @@
 # Home Renovation Command Center
 
-Private, web-based command center for a concurrent **kitchen and master bathroom remodel**, built with **Next.js (App Router + TypeScript + Tailwind CSS)**, **NextAuth Google OAuth**, **PostgreSQL + `pgvector` (Drizzle ORM)**, **Vercel Blob**, and **Google Gemini (`gemini-2.5-flash` + `text-embedding-004`)**.
+Private, web-based command center for a concurrent **kitchen and master bathroom remodel**, built with **Next.js (App Router + TypeScript + Tailwind CSS)**, **NextAuth Google OAuth**, **PostgreSQL + `pgvector` (Drizzle ORM)**, **Vercel Blob**, and **Google Gemini (`gemini-4-neon` + `gemini-embedding-001`)**.
 
 ## Features
 - **Private Access (`ALLOWED_EMAILS`):** Every page and `/api/*` route is protected by NextAuth middleware + server-side session checks, restricted strictly to household emails listed in `ALLOWED_EMAILS`.
-- **Document & Email Vault (RAG) (`/documents`):** Upload PDFs (contracts, architectural layouts, permits, appliance specs) or paste Gmail threads. Files store in Vercel Blob, split into ~800-char overlapping chunks (with Gemini multimodal fallback for drawing-heavy PDFs), embed with `text-embedding-004`, and answer questions via streaming `gemini-2.5-flash` with clickable source PDF citations and conflict alerts.
+- **Document & Email Vault (RAG) (`/documents`):** Upload PDFs (contracts, architectural layouts, permits, appliance specs) or paste Gmail threads. Files store in Vercel Blob, split into ~800-char overlapping chunks (falling back to `gemini-4-neon` multimodal extraction for drawing-heavy PDFs), embed with `gemini-embedding-001`, and answer questions via streaming `gemini-4-neon` with clickable source PDF citations and conflict alerts.
 - **Appliance & Material Comparison (`/compare`):** Side-by-side matrix with exact dimensions (W × D × H), cutout/clearance/CFM notes, pricing, status tracking, **"Auto-Fill from Spec PDF"** extraction, and one-click **"Check Against Layout"** RAG verification.
 - **Milestone & Relocation Timeline (`/timeline`):** Horizontal Gantt-style schedule grouped by room with the temporary relocation window shaded vertically across every track and inline status cycling (`planned` → `in_progress` → `completed`).
 

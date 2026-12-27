@@ -37,5 +37,8 @@ describe("PDF / email text chunking", () => {
     expect(needsMultimodalFallback("Page 1")).toBe(true);
     expect(needsMultimodalFallback("a".repeat(MIN_SELECTABLE_TEXT_CHARS - 1))).toBe(true);
     expect(needsMultimodalFallback("a".repeat(MIN_SELECTABLE_TEXT_CHARS))).toBe(false);
+    // Multi-page PDF with sparse title blocks (< 80 chars/page) should trigger vision extraction
+    expect(needsMultimodalFallback("a".repeat(200), 10)).toBe(true);
+    expect(needsMultimodalFallback("a".repeat(1200), 10)).toBe(false);
   });
 });

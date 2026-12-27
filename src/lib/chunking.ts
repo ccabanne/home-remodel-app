@@ -12,8 +12,20 @@ export function normalizeDocumentText(text: string): string {
     .trim();
 }
 
-export function needsMultimodalFallback(extractedText: string): boolean {
-  return normalizeDocumentText(extractedText).length < MIN_SELECTABLE_TEXT_CHARS;
+export function needsMultimodalFallback(
+  extractedText: string,
+  pageCount: number = 1
+): boolean {
+  const normalized = normalizeDocumentText(extractedText);
+  if (normalized.length < MIN_SELECTABLE_TEXT_CHARS) {
+    return true;
+  }
+  // Multi-page architectural/design PDFs often have sparse title blocks per page
+  // while key dimensions and notes live inside vector drawings or raster renders.
+  if (pageCount >= 2 && normalized.length / pageCount < 80) {
+    return true;
+  }
+  return false;
 }
 
 /**

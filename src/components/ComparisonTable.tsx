@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { upload } from "@vercel/blob/client";
 import {
   ExternalLink,
   FileText,
@@ -194,21 +195,78 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
     setFormError(null);
     setExtractMessage(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("saveToVault", saveSpecToVault ? "true" : "false");
-      fd.append("room", form.room);
+      if (file.size > 250 * 1024 * 1024) {
+        throw new Error("Spec PDF must be under 250 MB.");
+      }
 
-      const res = await fetch("/api/items/extract", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      let directBlobUrl: string | null = null;
+      try {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-") || "spec.pdf";
+        const blob = await upload(`renovation/${safeName}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/blob/upload",
+          multipart: file.size > 4 * 1024 * 1024,
+        });
+        directBlobUrl = blob.url;
+      } catch (uploadErr) {
+        const msg = uploadErr instanceof Error ? uploadErr.message : "";
+        const isNotConfigured = msg.includes("not configured") || msg.includes("503");
+        if (!isNotConfigured || file.size > 4 * 1024 * 1024) {
+          throw uploadErr;
+        }
+      }
+
+      let res: Response;
+      if (directBlobUrl) {
+        res = await fetch("/api/items/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            blobUrl: directBlobUrl,
+            filename: file.name,
+            contentType: file.type || "application/pdf",
+            saveToVault: saveSpecToVault,
+            room: form.room,
+          }),
+        });
+      } else {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("saveToVault", saveSpecToVault ? "true" : "false");
+        fd.append("room", form.room);
+        res = await fetch("/api/items/extract", {
+          method: "POST",
+          body: fd,
+        });
+      }
+
+      const rawText = await res.text();
+      let data: {
+        error?: string;
+        extracted?: Record<string, unknown>;
+        specDocumentId?: string | null;
+      } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {
+          error: `Server error (${res.status}): ${rawText.slice(0, 140)}`,
+        };
+      }
+      if (!res.ok || !data.extracted) {
         throw new Error(data.error || "Failed to extract spec PDF.");
       }
 
-      const ext = data.extracted;
+      const ext = data.extracted as {
+        name?: string | null;
+        brand_model?: string | null;
+        category?: string | null;
+        price_usd?: number | null;
+        width_in?: number | null;
+        depth_in?: number | null;
+        height_in?: number | null;
+        cutout_notes?: string | null;
+      };
       setForm((prev) => ({
         ...prev,
         name: ext.name ?? prev.name,
