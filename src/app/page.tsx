@@ -77,12 +77,15 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#181A1F]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-accent">
+            Project Dossier
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-medium tracking-[-0.02em] text-ink">
             Renovation Overview
           </h1>
-          <p className="mt-1 text-sm text-[#535862]">
+          <p className="mt-1.5 text-sm text-ink-secondary">
             Concurrent kitchen &amp; master bathroom remodel — single source of
             truth for specs, quotes, and schedule.
           </p>
@@ -90,21 +93,21 @@ export default async function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/documents"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-3 py-1.5 text-xs font-medium text-[#181A1F] hover:bg-[#F3F1EC]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
           >
-            <FileText className="h-3.5 w-3.5 text-[#1E4E79]" aria-hidden="true" />
+            <FileText className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Upload PDF</span>
           </Link>
           <Link
             href="/compare"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DD] bg-white px-3 py-1.5 text-xs font-medium text-[#181A1F] hover:bg-[#F3F1EC]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
           >
-            <Scale className="h-3.5 w-3.5 text-[#1E4E79]" aria-hidden="true" />
+            <Scale className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Compare Items</span>
           </Link>
           <Link
             href="/timeline"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E4E79] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#173D60]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
           >
             <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
             <span>View Timeline</span>
@@ -114,12 +117,15 @@ export default async function DashboardPage() {
 
       {/* Relocation banner */}
       {relocationRows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F5CBA7] bg-[#FDF2E9] px-4 py-3">
-          <div className="flex items-center gap-2.5 text-sm text-[#8A4414]">
-            <CalendarRange className="h-4 w-4 shrink-0 text-[#C26D2D]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-3">
+          <div className="flex items-center gap-2.5 text-sm text-terracotta-ink">
+            <CalendarRange
+              className="h-4 w-4 shrink-0 text-terracotta"
+              aria-hidden="true"
+            />
             <span>
               <strong>Temporary Relocation Window:</strong>{" "}
-              <span className="tabular-nums">
+              <span className="font-mono text-[13px] tabular-nums">
                 {relocationRows
                   .map((r) => formatDateRange(r.startDate, r.endDate))
                   .join(" • ")}
@@ -128,7 +134,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/timeline"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#8A4414] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-ink hover:underline"
           >
             <span>See overlaid milestones</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -140,43 +146,43 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href="/documents"
-          className="rounded-xl border border-[#E5E3DD] bg-white p-4 shadow-xs transition-colors hover:border-[#1E4E79]/40"
+          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
-          <p className="text-xs font-medium uppercase tracking-wide text-[#6F7580]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Vault Documents
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#181A1F] tabular-nums">
+          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
             {summary.docCount}
           </p>
-          <p className="mt-0.5 text-xs text-[#535862]">
+          <p className="mt-1 text-xs text-ink-secondary">
             Contracts, layouts, specs &amp; emails indexed
           </p>
         </Link>
         <Link
           href="/compare"
-          className="rounded-xl border border-[#E5E3DD] bg-white p-4 shadow-xs transition-colors hover:border-[#1E4E79]/40"
+          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
-          <p className="text-xs font-medium uppercase tracking-wide text-[#6F7580]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Open Decisions
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#181A1F] tabular-nums">
+          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
             {summary.itemCount}
           </p>
-          <p className="mt-0.5 text-xs text-[#535862]">
+          <p className="mt-1 text-xs text-ink-secondary">
             Items considering or shortlisted
           </p>
         </Link>
         <Link
           href="/timeline"
-          className="rounded-xl border border-[#E5E3DD] bg-white p-4 shadow-xs transition-colors hover:border-[#1E4E79]/40"
+          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
-          <p className="text-xs font-medium uppercase tracking-wide text-[#6F7580]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Active Milestones
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#181A1F] tabular-nums">
+          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
             {summary.milestoneCount}
           </p>
-          <p className="mt-0.5 text-xs text-[#535862]">
+          <p className="mt-1 text-xs text-ink-secondary">
             Planned, in progress, or blocked
           </p>
         </Link>
@@ -185,44 +191,46 @@ export default async function DashboardPage() {
       {/* Main grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-6">
-          <section className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs">
+          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#181A1F]">
+              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
                 Next Milestones
               </h2>
               <Link
                 href="/timeline"
-                className="text-xs font-medium text-[#1E4E79] hover:underline"
+                className="text-xs font-medium text-accent-ink hover:text-accent hover:underline"
               >
                 Full timeline →
               </Link>
             </div>
             {upcomingMilestones.length === 0 ? (
-              <p className="text-xs text-[#6F7580]">
+              <p className="text-xs text-ink-muted">
                 No upcoming milestones scheduled yet.
               </p>
             ) : (
-              <ul className="divide-y divide-[#E5E3DD]">
+              <ul className="divide-y divide-hairline">
                 {upcomingMilestones.map((m) => {
                   const overlap = classifyRelocationOverlap(m, relocationWindows);
                   return (
                     <li key={m.id} className="flex items-center justify-between gap-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#181A1F]">
+                        <p className="truncate text-sm font-medium text-ink">
                           {m.title}
                         </p>
-                        <p className="text-xs text-[#6F7580] tabular-nums">
-                          {formatDateRange(m.startDate, m.endDate)} •{" "}
-                          {m.room.replace("_", " ")}
+                        <p className="text-xs text-ink-muted">
+                          <span className="font-mono text-[11px] tabular-nums">
+                            {formatDateRange(m.startDate, m.endDate)}
+                          </span>{" "}
+                          • {m.room.replace("_", " ")}
                           {m.owner ? ` • ${m.owner}` : ""}
                         </p>
                       </div>
                       {overlap === "inside" || overlap === "overlaps" ? (
-                        <span className="shrink-0 rounded-full bg-[#FDF2E9] px-2 py-0.5 text-[10px] font-medium text-[#8A4414]">
+                        <span className="shrink-0 rounded-full bg-terracotta-soft px-2 py-0.5 text-[10px] font-medium text-terracotta-ink">
                           {overlap === "inside" ? "In Move Window" : "Overlaps Move"}
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full bg-[#F3F1EC] px-2 py-0.5 text-[10px] font-medium capitalize text-[#535862]">
+                        <span className="shrink-0 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium capitalize text-ink-secondary">
                           {m.status.replace("_", " ")}
                         </span>
                       )}
@@ -233,36 +241,36 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs">
+          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#181A1F]">
+              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
                 Open Appliance &amp; Material Decisions
               </h2>
               <Link
                 href="/compare"
-                className="text-xs font-medium text-[#1E4E79] hover:underline"
+                className="text-xs font-medium text-accent-ink hover:text-accent hover:underline"
               >
                 Compare all →
               </Link>
             </div>
             {undecidedItems.length === 0 ? (
-              <p className="text-xs text-[#6F7580]">
+              <p className="text-xs text-ink-muted">
                 No open comparisons yet. Add appliances or finishes in Compare.
               </p>
             ) : (
-              <ul className="divide-y divide-[#E5E3DD]">
+              <ul className="divide-y divide-hairline">
                 {undecidedItems.map((item) => (
                   <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#181A1F]">
+                      <p className="truncate text-sm font-medium text-ink">
                         {item.name}
                       </p>
-                      <p className="text-xs text-[#6F7580]">
+                      <p className="text-xs text-ink-muted">
                         {item.room === "kitchen" ? "Kitchen" : "Master Bath"} •{" "}
                         {item.category} • {item.brandModel}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#EAF1F7] px-2 py-0.5 text-[10px] font-medium capitalize text-[#1E4E79]">
+                    <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium capitalize text-accent-ink">
                       {item.status}
                     </span>
                   </li>
@@ -275,36 +283,36 @@ export default async function DashboardPage() {
         <div className="space-y-6 lg:col-span-6">
           <RagChatPanel compact heading="Quick RAG Ask" />
 
-          <section className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs">
+          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#181A1F]">
+              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
                 Recent Vault Documents
               </h2>
               <Link
                 href="/documents"
-                className="text-xs font-medium text-[#1E4E79] hover:underline"
+                className="text-xs font-medium text-accent-ink hover:text-accent hover:underline"
               >
                 Open vault →
               </Link>
             </div>
             {recentDocs.length === 0 ? (
-              <p className="text-xs text-[#6F7580]">
+              <p className="text-xs text-ink-muted">
                 Vault is empty. Upload contractor agreements, layout PDFs, or
                 appliance specs to power RAG checks.
               </p>
             ) : (
-              <ul className="divide-y divide-[#E5E3DD]">
+              <ul className="divide-y divide-hairline">
                 {recentDocs.map((doc) => (
                   <li key={doc.id} className="flex items-center justify-between gap-3 py-2">
                     <a
                       href={doc.blobUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="truncate text-sm font-medium text-[#1E4E79] hover:underline"
+                      className="truncate text-sm font-medium text-accent-ink hover:text-accent hover:underline"
                     >
                       {doc.title}
                     </a>
-                    <span className="shrink-0 text-[11px] text-[#6F7580] tabular-nums">
+                    <span className="shrink-0 font-mono text-[11px] text-ink-muted tabular-nums">
                       {doc.chunkCount} chunks
                     </span>
                   </li>

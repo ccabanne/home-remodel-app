@@ -46,26 +46,26 @@ export function SignInClient({
 
   return (
     <div className="mx-auto flex min-h-[82dvh] max-w-md flex-col items-center justify-center px-4">
-      <div className="w-full rounded-2xl border border-[#E5E3DD] bg-white p-8 shadow-sm">
+      <div className="w-full rounded-lg border border-hairline bg-card p-8 shadow-[var(--shadow-card)]">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1E4E79] text-white">
+          <div className="flex h-11 w-11 items-center justify-center rounded-md bg-ink text-accent-soft">
             <Home className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[#181A1F]">
+            <h1 className="font-serif text-xl font-medium tracking-tight text-ink">
               Renovation Command Center
             </h1>
-            <p className="text-xs text-[#6F7580]">
+            <p className="text-[10.5px] uppercase tracking-[0.09em] text-ink-muted">
               Kitchen &amp; Master Bathroom Remodel
             </p>
           </div>
         </div>
 
-        <p className="mb-5 text-sm leading-relaxed text-[#535862]">
+        <p className="mb-5 text-sm leading-relaxed text-ink-secondary">
           Private household workspace for contractor agreements, layout PDFs,
           appliance specs, and the relocation timeline. Sign in with an
           authorized Google account listed in{" "}
-          <code className="rounded bg-[#F3F1EC] px-1.5 py-0.5 text-xs">
+          <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">
             ALLOWED_EMAILS
           </code>
           .
@@ -74,7 +74,7 @@ export function SignInClient({
         {(error || devError) && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] p-3 text-sm text-[#B42318]"
+            className="mb-5 flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-soft p-3 text-sm text-danger"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
@@ -90,7 +90,7 @@ export function SignInClient({
           <button
             type="button"
             onClick={() => signIn("google", { callbackUrl })}
-            className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#1E4E79] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#173D60]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             <span>Sign in with Google</span>
@@ -98,27 +98,28 @@ export function SignInClient({
         )}
 
         {!googleConfigured && !localDevLoginEnabled && (
-          <div className="rounded-lg border border-[#E5E3DD] bg-[#FAFAF8] p-3.5 text-xs text-[#535862]">
-            Set <code>GOOGLE_CLIENT_ID</code>,{" "}
-            <code>GOOGLE_CLIENT_SECRET</code>, <code>NEXTAUTH_SECRET</code>, and{" "}
-            <code>ALLOWED_EMAILS</code> in your environment variables to enable
-            Google OAuth sign-in.
+          <div className="rounded-md border border-hairline bg-elevated p-3.5 text-xs text-ink-secondary">
+            Set <code className="font-mono text-ink">GOOGLE_CLIENT_ID</code>,{" "}
+            <code className="font-mono text-ink">GOOGLE_CLIENT_SECRET</code>,{" "}
+            <code className="font-mono text-ink">NEXTAUTH_SECRET</code>, and{" "}
+            <code className="font-mono text-ink">ALLOWED_EMAILS</code> in your
+            environment variables to enable Google OAuth sign-in.
           </div>
         )}
 
         {localDevLoginEnabled && (
           <form
             onSubmit={handleDevSignIn}
-            className={`${googleConfigured ? "mt-6 border-t border-[#E5E3DD] pt-5" : ""} space-y-3`}
+            className={`${googleConfigured ? "mt-6 border-t border-hairline pt-5" : ""} space-y-3`}
           >
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#C26D2D]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-terracotta">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Local Dev Sign-In (Still checks ALLOWED_EMAILS)</span>
             </div>
             <div>
               <label
                 htmlFor="dev-email"
-                className="mb-1 block text-xs font-medium text-[#535862]"
+                className="mb-1 block text-xs font-medium text-ink-secondary"
               >
                 Household Email
               </label>
@@ -130,7 +131,7 @@ export function SignInClient({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="homeowner@example.com"
                 autoComplete="email"
-                className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
               <span className="field-error">
                 Enter a valid email address (e.g. you@example.com).
@@ -139,14 +140,14 @@ export function SignInClient({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg border border-[#1E4E79] bg-[#EAF1F7] px-4 py-2 text-sm font-medium text-[#1E4E79] transition-colors hover:bg-[#dce8f2] disabled:opacity-60"
+              className="w-full rounded-md border border-accent-border bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-soft-hover disabled:opacity-60"
             >
               {submitting ? "Verifying allowlist..." : "Continue in Local Dev"}
             </button>
           </form>
         )}
 
-        <p className="mt-6 text-center text-[11px] text-[#6F7580]">
+        <p className="mt-6 text-center text-[11px] text-ink-muted">
           Every page and API endpoint is gated by NextAuth &amp; household email
           allowlist.
         </p>

@@ -77,12 +77,12 @@ export function DocumentsWorkspace({
 
         <section
           aria-labelledby="vault-list-heading"
-          className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs"
+          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]"
         >
           <div className="mb-3 flex items-center justify-between">
             <h2
               id="vault-list-heading"
-              className="text-sm font-semibold text-[#181A1F]"
+              className="font-serif text-lg font-medium text-ink"
             >
               Indexed Documents ({visibleDocs.length})
             </h2>
@@ -91,7 +91,7 @@ export function DocumentsWorkspace({
           <div className="mb-3 space-y-2">
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#6F7580]"
+                className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-ink-muted"
                 aria-hidden="true"
               />
               <label htmlFor="vault-search" className="visually-hidden">
@@ -103,7 +103,7 @@ export function DocumentsWorkspace({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search title or vendor…"
-                className="w-full rounded-lg border border-[#E5E3DD] bg-[#FAFAF8] py-1.5 pr-3 pl-8 text-xs text-[#181A1F] focus:border-[#1E4E79] focus:bg-white focus:outline-none"
+                className="w-full rounded-md border border-input bg-elevated py-1.5 pr-3 pl-8 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div className="flex gap-2">
@@ -111,7 +111,7 @@ export function DocumentsWorkspace({
                 aria-label="Filter documents by room"
                 value={roomFilter}
                 onChange={(e) => setRoomFilter(e.target.value)}
-                className="flex-1 rounded-md border border-[#E5E3DD] bg-[#FAFAF8] px-2 py-1 text-xs text-[#181A1F]"
+                className="flex-1 rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All rooms</option>
                 <option value="kitchen">Kitchen</option>
@@ -122,7 +122,7 @@ export function DocumentsWorkspace({
                 aria-label="Filter documents by category"
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="flex-1 rounded-md border border-[#E5E3DD] bg-[#FAFAF8] px-2 py-1 text-xs text-[#181A1F]"
+                className="flex-1 rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All categories</option>
                 <option value="contract">Contract</option>
@@ -136,11 +136,11 @@ export function DocumentsWorkspace({
           </div>
 
           {visibleDocs.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-[#E5E3DD] bg-[#FAFAF8] px-4 py-8 text-center text-xs text-[#6F7580]">
+            <p className="rounded-lg border border-dashed border-strong bg-elevated px-4 py-8 text-center text-xs text-ink-muted">
               No documents match your filter. Upload a PDF or email thread above.
             </p>
           ) : (
-            <ul className="divide-y divide-[#E5E3DD]">
+            <ul className="divide-y divide-hairline">
               {visibleDocs.map((doc) => (
                 <li key={doc.id} className="flex items-start justify-between gap-3 py-3">
                   <div className="min-w-0 flex-1">
@@ -148,21 +148,29 @@ export function DocumentsWorkspace({
                       href={doc.blobUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-[#1E4E79] hover:underline"
+                      className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-accent-ink hover:text-accent hover:underline"
                     >
                       <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{doc.title}</span>
                       <ExternalLink className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
                     </a>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6F7580]">
-                      <span className="rounded bg-[#F3F1EC] px-1.5 py-0.5 font-medium text-[#535862]">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted">
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-medium ${
+                          doc.room === "master_bath"
+                            ? "bg-sage-soft text-sage-ink"
+                            : doc.room === "kitchen"
+                              ? "bg-accent-soft text-accent-ink"
+                              : "bg-subtle text-ink-secondary"
+                        }`}
+                      >
                         {ROOM_LABELS[doc.room] ?? doc.room}
                       </span>
-                      <span className="rounded bg-[#EAF1F7] px-1.5 py-0.5 font-medium text-[#1E4E79]">
+                      <span className="rounded bg-subtle px-1.5 py-0.5 font-medium text-ink-secondary">
                         {CATEGORY_LABELS[doc.category] ?? doc.category}
                       </span>
                       {doc.vendor && <span>{doc.vendor}</span>}
-                      <span className="tabular-nums">
+                      <span className="font-mono tabular-nums">
                         • {doc.chunkCount} chunk{doc.chunkCount === 1 ? "" : "s"}
                       </span>
                     </div>
@@ -171,7 +179,7 @@ export function DocumentsWorkspace({
                     type="button"
                     disabled={deletingId === doc.id}
                     onClick={() => void handleDelete(doc.id, doc.title)}
-                    className="rounded-md p-1.5 text-[#6F7580] hover:bg-[#FEF3F2] hover:text-[#B42318] disabled:opacity-50"
+                    className="rounded-md p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                     title="Delete document"
                     aria-label={`Delete ${doc.title}`}
                   >

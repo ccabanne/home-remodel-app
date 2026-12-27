@@ -35,12 +35,15 @@ export default async function ComparePage() {
     );
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#181A1F]">
+    <div className="space-y-6">
+      <div className="border-b border-hairline pb-5">
+        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-accent">
+          Specifications &amp; Sourcing
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-medium tracking-[-0.02em] text-ink">
           Appliance &amp; Material Comparison
         </h1>
-        <p className="mt-1 text-sm text-[#535862]">
+        <p className="mt-1.5 text-sm text-ink-secondary">
           Compare exact dimensions (W × D × H), cutout clearances, CFM, pricing,
           and status side-by-side. Auto-fill specs from any PDF and run one-click
           compatibility checks against uploaded layouts.

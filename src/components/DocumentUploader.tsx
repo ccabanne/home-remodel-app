@@ -154,17 +154,17 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
   return (
     <section
       aria-labelledby="uploader-heading"
-      className="rounded-xl border border-[#E5E3DD] bg-white p-5 shadow-xs"
+      className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2
           id="uploader-heading"
-          className="text-sm font-semibold text-[#181A1F]"
+          className="font-serif text-lg font-medium text-ink"
         >
           Add to Document Vault
         </h2>
         <div
-          className="inline-flex rounded-lg border border-[#E5E3DD] bg-[#F3F1EC] p-0.5 text-xs font-medium"
+          className="inline-flex rounded-md border border-hairline bg-subtle p-0.5 text-xs font-medium"
           role="tablist"
           aria-label="Upload mode"
         >
@@ -173,10 +173,10 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             role="tab"
             aria-selected={mode === "file"}
             onClick={() => handleModeSwitch("file")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 transition-colors ${
               mode === "file"
-                ? "bg-white text-[#181A1F] shadow-2xs"
-                : "text-[#535862] hover:text-[#181A1F]"
+                ? "bg-card text-ink shadow-2xs"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,10 +187,10 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             role="tab"
             aria-selected={mode === "email"}
             onClick={() => handleModeSwitch("email")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 transition-colors ${
               mode === "email"
-                ? "bg-white text-[#181A1F] shadow-2xs"
-                : "text-[#535862] hover:text-[#181A1F]"
+                ? "bg-card text-ink shadow-2xs"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,18 +215,18 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             }}
             className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
               dragging
-                ? "border-[#1E4E79] bg-[#EAF1F7]"
-                : "border-[#CFCCC4] bg-[#FAFAF8] hover:border-[#1E4E79]/60"
+                ? "border-accent bg-accent-soft"
+                : "border-strong bg-elevated hover:border-accent/60"
             }`}
           >
             <Upload
-              className="mb-2 h-6 w-6 text-[#1E4E79]"
+              className="mb-2 h-6 w-6 text-accent"
               aria-hidden="true"
             />
-            <p className="text-sm font-medium text-[#181A1F]">
+            <p className="text-sm font-medium text-ink">
               {file ? file.name : "Drop a PDF here or choose a file"}
             </p>
-            <p className="mt-0.5 text-xs text-[#6F7580]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               {file
                 ? `${(file.size / 1024).toFixed(1)} KB • Ready to chunk & embed`
                 : "Contracts, architectural layouts, permits, or appliance specs (max 20 MB)"}
@@ -242,7 +242,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-3 rounded-md border border-[#E5E3DD] bg-white px-3 py-1.5 text-xs font-medium text-[#181A1F] hover:bg-[#F3F1EC]"
+              className="mt-3 rounded-md border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink hover:bg-subtle"
             >
               {file ? "Change file" : "Browse PDF"}
             </button>
@@ -251,7 +251,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           <div>
             <label
               htmlFor="email-thread-text"
-              className="mb-1 block text-xs font-medium text-[#535862]"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Email Thread Text
             </label>
@@ -262,7 +262,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
               value={emailText}
               onChange={(e) => setEmailText(e.target.value)}
               placeholder="Paste the Gmail thread with Century Bay Builders or Divino Arc..."
-              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
             <span className="field-error">
               Paste the email content to index it into the vault.
@@ -273,7 +273,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         <div>
           <label
             htmlFor="doc-title"
-            className="mb-1 block text-xs font-medium text-[#535862]"
+            className="mb-1 block text-xs font-medium text-ink-secondary"
           >
             Document Title
           </label>
@@ -284,7 +284,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
             onChange={(e) => setTitle(e.target.value)}
             required={mode === "email"}
             placeholder="e.g. Divino Arc Kitchen Layout Rev 3"
-            className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+            className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
           <span className="field-error">Enter a document title.</span>
         </div>
@@ -293,7 +293,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           <div>
             <label
               htmlFor="doc-room"
-              className="mb-1 block text-xs font-medium text-[#535862]"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Room
             </label>
@@ -301,7 +301,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
               id="doc-room"
               value={room}
               onChange={(e) => setRoom(e.target.value)}
-              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-2.5 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+              className="w-full rounded-md border border-input bg-card px-2.5 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               {ROOMS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -313,7 +313,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           <div>
             <label
               htmlFor="doc-category"
-              className="mb-1 block text-xs font-medium text-[#535862]"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Category
             </label>
@@ -321,7 +321,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
               id="doc-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-2.5 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+              className="w-full rounded-md border border-input bg-card px-2.5 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -333,7 +333,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
           <div>
             <label
               htmlFor="doc-vendor"
-              className="mb-1 block text-xs font-medium text-[#535862]"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Vendor (optional)
             </label>
@@ -343,7 +343,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
               value={vendor}
               onChange={(e) => setVendor(e.target.value)}
               placeholder="Century Bay Builders"
-              className="w-full rounded-lg border border-[#E5E3DD] bg-white px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:outline-none"
+              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
         </div>
@@ -351,7 +351,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-3 py-2 text-xs text-[#B42318]"
+            className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-xs text-danger"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{error}</span>
@@ -361,7 +361,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         {success && (
           <div
             role="status"
-            className="flex items-start gap-2 rounded-lg border border-[#ABEFC6] bg-[#E9F3EE] px-3 py-2 text-xs text-[#2E6F4E]"
+            className="flex items-start gap-2 rounded-md border border-sage-border bg-sage-soft px-3 py-2 text-xs text-sage-ink"
           >
             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{success}</span>
@@ -371,7 +371,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         <button
           type="submit"
           disabled={uploading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E4E79] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#173D60] disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
         >
           {uploading ? (
             <>

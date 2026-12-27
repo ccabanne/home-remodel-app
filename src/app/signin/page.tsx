@@ -21,7 +21,7 @@ export default async function SignInPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-md py-24 text-center text-sm text-[#6F7580]">
+        <div className="mx-auto max-w-md py-24 text-center text-sm text-ink-muted">
           Loading sign-in…
         </div>
       }

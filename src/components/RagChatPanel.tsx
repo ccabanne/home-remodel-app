@@ -62,7 +62,7 @@ function renderFormattedText(content: string) {
       return (
         <div
           key={i}
-          className="my-1.5 flex items-start gap-2 rounded-md border border-[#F5CBA7] bg-[#FDF2E9] px-2.5 py-1.5 text-[#8A4414]"
+          className="my-1.5 flex items-start gap-2 rounded-md border border-terracotta-border bg-terracotta-soft px-2.5 py-1.5 text-terracotta-ink"
         >
           <AlertTriangle
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -77,7 +77,7 @@ function renderFormattedText(content: string) {
       return (
         <div
           key={i}
-          className="my-1.5 rounded-md border border-[#B7DCC8] bg-[#E9F3EE] px-2.5 py-1.5 text-[#23543B]"
+          className="my-1.5 rounded-md border border-sage-border bg-sage-soft px-2.5 py-1.5 text-sage-ink"
         >
           {rendered}
         </div>
@@ -245,12 +245,12 @@ export function RagChatPanel({
   return (
     <section
       aria-label={heading}
-      className="flex flex-col rounded-xl border border-[#E5E3DD] bg-white shadow-xs"
+      className="flex flex-col rounded-lg border border-hairline bg-card shadow-[var(--shadow-card)]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E3DD] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#1E4E79]" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-[#181A1F]">{heading}</h2>
+          <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+          <h2 className="font-serif text-base font-medium text-ink">{heading}</h2>
         </div>
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor="rag-room-filter">
@@ -260,7 +260,7 @@ export function RagChatPanel({
             id="rag-room-filter"
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
-            className="rounded-md border border-[#E5E3DD] bg-[#FAFAF8] px-2 py-1 text-xs text-[#181A1F]"
+            className="rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           >
             <option value="">All rooms</option>
             <option value="kitchen">Kitchen</option>
@@ -274,7 +274,7 @@ export function RagChatPanel({
             id="rag-cat-filter"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-md border border-[#E5E3DD] bg-[#FAFAF8] px-2 py-1 text-xs text-[#181A1F]"
+            className="rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           >
             <option value="">All categories</option>
             <option value="layout">Layouts</option>
@@ -294,7 +294,7 @@ export function RagChatPanel({
       >
         {messages.length === 0 ? (
           <div className="space-y-3 py-2">
-            <p className="text-xs text-[#6F7580]">
+            <p className="text-xs text-ink-muted">
               Query contracts, layout drawings, emails, and appliance specs.
               Responses cite source documents and flag dimension or clearance
               conflicts.
@@ -305,7 +305,7 @@ export function RagChatPanel({
                   key={prompt}
                   type="button"
                   onClick={() => void submitQuestion(prompt)}
-                  className="rounded-lg border border-[#E5E3DD] bg-[#FAFAF8] px-3 py-1.5 text-left text-xs text-[#535862] transition-colors hover:border-[#1E4E79]/40 hover:bg-[#EAF1F7] hover:text-[#1E4E79]"
+                  className="rounded-md border border-hairline bg-elevated px-3 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink"
                 >
                   {prompt}
                 </button>
@@ -321,12 +321,12 @@ export function RagChatPanel({
               }`}
             >
               <div
-                className={`max-w-[92%] rounded-xl px-3.5 py-2.5 text-sm ${
+                className={`max-w-[92%] rounded-lg px-3.5 py-2.5 text-sm ${
                   msg.role === "user"
-                    ? "bg-[#1E4E79] text-white"
+                    ? "bg-accent text-white"
                     : msg.error
-                      ? "border border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]"
-                      : "border border-[#E5E3DD] bg-[#FAFAF8] text-[#181A1F]"
+                      ? "border border-danger-border bg-danger-soft text-danger"
+                      : "border border-hairline bg-elevated text-ink"
                 }`}
               >
                 {msg.role === "assistant" ? (
@@ -335,7 +335,7 @@ export function RagChatPanel({
                       {renderFormattedText(msg.content)}
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[#6F7580]">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
                       <Loader2
                         className="h-3.5 w-3.5 animate-spin"
                         aria-hidden="true"
@@ -356,11 +356,11 @@ export function RagChatPanel({
                       href={cit.blobUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D4E2EE] bg-[#EAF1F7] px-2.5 py-1 text-[11px] font-medium text-[#1E4E79] hover:bg-[#dce8f2]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent-soft-hover"
                     >
                       <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="max-w-[200px] truncate">{cit.title}</span>
-                      <span className="tabular-nums opacity-70">
+                      <span className="font-mono tabular-nums opacity-75">
                         {Math.round(cit.similarity * 100)}%
                       </span>
                       <ExternalLink
@@ -383,7 +383,7 @@ export function RagChatPanel({
           e.preventDefault();
           void submitQuestion(input);
         }}
-        className="flex items-end gap-2 border-t border-[#E5E3DD] p-3"
+        className="flex items-end gap-2 border-t border-hairline p-3"
       >
         <div className="flex-1">
           <label htmlFor="rag-chat-input" className="visually-hidden">
@@ -396,13 +396,13 @@ export function RagChatPanel({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about dimensions, clearances, CFM, or contract terms…"
-            className="w-full resize-none rounded-lg border border-[#E5E3DD] bg-[#FAFAF8] px-3 py-2 text-sm text-[#181A1F] focus:border-[#1E4E79] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4E79]/20"
+            className="w-full resize-y rounded-md border border-input bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
         </div>
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#1E4E79] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#173D60] disabled:opacity-50"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

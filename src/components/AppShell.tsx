@@ -6,11 +6,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const session = await getSession();
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#FAFAF8]">
+    <div className="min-h-dvh flex flex-col bg-page">
       {session?.user?.email && (
         <Navbar userEmail={session.user.email} userName={session.user.name} />
       )}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {children}
       </main>
     </div>
