@@ -329,7 +329,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
             aria-label="Filter items by room"
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
-            className="rounded-md border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
+            className="rounded-control border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
           >
             <option value="">All rooms</option>
             <option value="kitchen">Kitchen</option>
@@ -339,7 +339,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
             aria-label="Filter items by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-md border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
+            className="rounded-control border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
           >
             <option value="">All categories</option>
             {categories.map((cat) => (
@@ -352,7 +352,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
             aria-label="Filter items by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
+            className="rounded-control border border-input bg-card px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
           >
             <option value="">All statuses</option>
             <option value="considering">Considering</option>
@@ -366,7 +366,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
         <button
           type="button"
           onClick={openAddDialog}
-          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+          className="inline-flex items-center gap-1.5 rounded-button bg-accent px-3.5 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-accent-hover"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Item / Spec PDF</span>
@@ -374,7 +374,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
       </div>
 
       {visibleItems.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-strong bg-card p-10 text-center">
+        <div className="rounded-card border border-dashed border-strong bg-card p-10 text-center">
           <p className="text-sm font-medium text-ink">
             No appliances or materials match your filters.
           </p>
@@ -385,7 +385,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
           <button
             type="button"
             onClick={openAddDialog}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-accent-ink hover:bg-accent-soft-hover"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-button border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-accent-ink hover:bg-accent-soft-hover"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add First Candidate</span>
@@ -456,7 +456,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                       className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${
                         item.room === "master_bath"
                           ? "bg-sage-soft text-sage-ink"
-                          : "bg-accent-soft text-accent-ink"
+                          : "bg-kitchen-soft text-kitchen-ink"
                       }`}
                     >
                       {item.room === "kitchen" ? "Kitchen" : "Master Bath"}
@@ -510,7 +510,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                       <button
                         type="button"
                         onClick={() => openConstraintCheck(item)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-ink whitespace-nowrap hover:bg-accent-soft-hover"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-button border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-ink whitespace-nowrap hover:bg-accent-soft-hover"
                       >
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Check Against Layout</span>
@@ -519,7 +519,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                         <button
                           type="button"
                           onClick={() => openEditDialog(item)}
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-hairline bg-card px-2 py-1 text-xs text-ink-secondary hover:bg-subtle"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-button border border-hairline bg-card px-2 py-1 text-xs text-ink-secondary hover:bg-subtle"
                           aria-label={`Edit ${item.name}`}
                         >
                           <Pencil className="h-3 w-3" aria-hidden="true" />
@@ -528,7 +528,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                         <button
                           type="button"
                           onClick={() => void handleDelete(item)}
-                          className="inline-flex items-center justify-center rounded-md border border-hairline bg-card p-1 text-ink-muted hover:bg-danger-soft hover:text-danger"
+                          className="inline-flex items-center justify-center rounded-button border border-hairline bg-card p-1 text-ink-muted hover:bg-danger-soft hover:text-danger"
                           aria-label={`Delete ${item.name}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -553,14 +553,14 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
           <h1
             id="item-dialog-title"
-            className="font-serif text-lg font-medium text-ink"
+            className="font-display text-lg text-ink"
           >
             {form.id ? "Edit Comparison Item" : "Add Appliance or Material"}
           </h1>
           <button
             type="button"
             onClick={() => itemDialogRef.current?.close()}
-            className="rounded-md p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+            className="rounded-button p-1 text-ink-muted hover:bg-subtle hover:text-ink"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -569,7 +569,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
 
         <form onSubmit={handleSave} className="space-y-4 p-5">
           {/* Auto-Fill from Spec PDF */}
-          <div className="rounded-lg border border-accent-border bg-accent-soft/75 p-3.5">
+          <div className="rounded-card border border-accent-border bg-accent-soft/75 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ink">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -602,7 +602,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 type="button"
                 disabled={extracting}
                 onClick={() => specFileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-accent-border bg-card px-3 py-1.5 text-xs font-medium text-accent-ink hover:bg-accent-soft disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-button border border-accent-border bg-card px-3 py-1.5 text-xs font-medium text-accent-ink hover:bg-accent-soft disabled:opacity-60"
               >
                 {extracting ? (
                   <>
@@ -635,7 +635,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                     room: e.target.value as "kitchen" | "master_bath",
                   }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="kitchen">Kitchen</option>
                 <option value="master_bath">Master Bath</option>
@@ -652,7 +652,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.category}
                 onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
                 placeholder="Range Hood, Refrigerator, Vanity, Tile…"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
           </div>
@@ -670,7 +670,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                 placeholder="36-in Under-Cabinet Hood"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -684,7 +684,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.brandModel}
                 onChange={(e) => setForm((p) => ({ ...p, brandModel: e.target.value }))}
                 placeholder="Zephyr ZRM-E36BS"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
           </div>
@@ -702,7 +702,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.widthIn}
                 onChange={(e) => setForm((p) => ({ ...p, widthIn: e.target.value }))}
                 placeholder="36"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -717,7 +717,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.depthIn}
                 onChange={(e) => setForm((p) => ({ ...p, depthIn: e.target.value }))}
                 placeholder="22"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -732,7 +732,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.heightIn}
                 onChange={(e) => setForm((p) => ({ ...p, heightIn: e.target.value }))}
                 placeholder="18"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -747,7 +747,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.priceUsd}
                 onChange={(e) => setForm((p) => ({ ...p, priceUsd: e.target.value }))}
                 placeholder="1499"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
           </div>
@@ -762,7 +762,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
               value={form.cutoutNotes}
               onChange={(e) => setForm((p) => ({ ...p, cutoutNotes: e.target.value }))}
               placeholder="600 CFM, 6-in round duct, 24–30 in above range, 120V/15A…"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
 
@@ -777,7 +777,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                 value={form.productUrl}
                 onChange={(e) => setForm((p) => ({ ...p, productUrl: e.target.value }))}
                 placeholder="https://…"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -793,7 +793,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
                     status: e.target.value as ComparisonItemDTO["status"],
                   }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="considering">Considering</option>
                 <option value="shortlisted">Shortlisted</option>
@@ -814,7 +814,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
               value={form.notes}
               onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
               placeholder="Finish option, lead time, or showroom note"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
 
@@ -828,14 +828,14 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
             <button
               type="button"
               onClick={() => itemDialogRef.current?.close()}
-              className="rounded-md border border-hairline bg-card px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-subtle"
+              className="rounded-button border border-hairline bg-card px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-button bg-accent px-4 py-2 text-sm font-medium text-on-solid hover:bg-accent-hover disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span>{form.id ? "Save Changes" : "Save Item"}</span>
@@ -854,7 +854,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
           <h1
             id="check-dialog-title"
-            className="font-serif text-lg font-medium text-ink"
+            className="font-display text-lg text-ink"
           >
             Layout Compatibility Check
             {checkItem ? `: ${checkItem.name}` : ""}
@@ -862,7 +862,7 @@ export function ComparisonTable({ initialItems }: ComparisonTableProps) {
           <button
             type="button"
             onClick={() => checkDialogRef.current?.close()}
-            className="rounded-md p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+            className="rounded-button p-1 text-ink-muted hover:bg-subtle hover:text-ink"
             aria-label="Close constraint check"
           >
             <X className="h-4 w-4" aria-hidden="true" />

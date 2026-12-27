@@ -77,12 +77,12 @@ export function DocumentsWorkspace({
 
         <section
           aria-labelledby="vault-list-heading"
-          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]"
+          className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)]"
         >
           <div className="mb-3 flex items-center justify-between">
             <h2
               id="vault-list-heading"
-              className="font-serif text-lg font-medium text-ink"
+              className="font-display text-lg text-ink"
             >
               Indexed Documents ({visibleDocs.length})
             </h2>
@@ -103,7 +103,7 @@ export function DocumentsWorkspace({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search title or vendor…"
-                className="w-full rounded-md border border-input bg-elevated py-1.5 pr-3 pl-8 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-elevated py-1.5 pr-3 pl-8 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div className="flex gap-2">
@@ -111,7 +111,7 @@ export function DocumentsWorkspace({
                 aria-label="Filter documents by room"
                 value={roomFilter}
                 onChange={(e) => setRoomFilter(e.target.value)}
-                className="flex-1 rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="flex-1 rounded-control border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All rooms</option>
                 <option value="kitchen">Kitchen</option>
@@ -122,7 +122,7 @@ export function DocumentsWorkspace({
                 aria-label="Filter documents by category"
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="flex-1 rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="flex-1 rounded-control border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All categories</option>
                 <option value="contract">Contract</option>
@@ -136,7 +136,7 @@ export function DocumentsWorkspace({
           </div>
 
           {visibleDocs.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-strong bg-elevated px-4 py-8 text-center text-xs text-ink-muted">
+            <p className="rounded-card border border-dashed border-strong bg-elevated px-4 py-8 text-center text-xs text-ink-muted">
               No documents match your filter. Upload a PDF or email thread above.
             </p>
           ) : (
@@ -160,7 +160,7 @@ export function DocumentsWorkspace({
                           doc.room === "master_bath"
                             ? "bg-sage-soft text-sage-ink"
                             : doc.room === "kitchen"
-                              ? "bg-accent-soft text-accent-ink"
+                              ? "bg-kitchen-soft text-kitchen-ink"
                               : "bg-subtle text-ink-secondary"
                         }`}
                       >
@@ -179,7 +179,7 @@ export function DocumentsWorkspace({
                     type="button"
                     disabled={deletingId === doc.id}
                     onClick={() => void handleDelete(doc.id, doc.title)}
-                    className="rounded-md p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                    className="rounded-button p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                     title="Delete document"
                     aria-label={`Delete ${doc.title}`}
                   >

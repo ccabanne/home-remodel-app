@@ -245,12 +245,12 @@ export function RagChatPanel({
   return (
     <section
       aria-label={heading}
-      className="flex flex-col rounded-lg border border-hairline bg-card shadow-[var(--shadow-card)]"
+      className="flex flex-col rounded-card border border-hairline bg-card shadow-[var(--shadow-card)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-          <h2 className="font-serif text-base font-medium text-ink">{heading}</h2>
+          <h2 className="font-display text-base text-ink">{heading}</h2>
         </div>
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor="rag-room-filter">
@@ -260,7 +260,7 @@ export function RagChatPanel({
             id="rag-room-filter"
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
-            className="rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="rounded-control border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           >
             <option value="">All rooms</option>
             <option value="kitchen">Kitchen</option>
@@ -274,7 +274,7 @@ export function RagChatPanel({
             id="rag-cat-filter"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-md border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="rounded-control border border-input bg-elevated px-2 py-1 text-xs text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           >
             <option value="">All categories</option>
             <option value="layout">Layouts</option>
@@ -305,7 +305,7 @@ export function RagChatPanel({
                   key={prompt}
                   type="button"
                   onClick={() => void submitQuestion(prompt)}
-                  className="rounded-md border border-hairline bg-elevated px-3 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink"
+                  className="rounded-control border border-hairline bg-elevated px-3 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink"
                 >
                   {prompt}
                 </button>
@@ -321,9 +321,9 @@ export function RagChatPanel({
               }`}
             >
               <div
-                className={`max-w-[92%] rounded-lg px-3.5 py-2.5 text-sm ${
+                className={`max-w-[92%] rounded-card px-3.5 py-2.5 text-sm ${
                   msg.role === "user"
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-on-solid"
                     : msg.error
                       ? "border border-danger-border bg-danger-soft text-danger"
                       : "border border-hairline bg-elevated text-ink"
@@ -396,13 +396,13 @@ export function RagChatPanel({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about dimensions, clearances, CFM, or contract terms…"
-            className="w-full resize-y rounded-md border border-input bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="w-full resize-y rounded-control border border-input bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
         </div>
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-button bg-accent px-3.5 py-2 text-sm font-medium text-on-solid transition-colors hover:bg-accent-hover disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

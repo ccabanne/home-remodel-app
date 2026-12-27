@@ -35,7 +35,7 @@ interface TimelineViewProps {
 
 const ROOM_ORDER: Array<{ key: MilestoneRoom; label: string; barColor: string }> = [
   { key: "relocation", label: "Relocation Window", barColor: "bg-terracotta" },
-  { key: "kitchen", label: "Kitchen", barColor: "bg-accent" },
+  { key: "kitchen", label: "Kitchen", barColor: "bg-kitchen" },
   { key: "master_bath", label: "Master Bath", barColor: "bg-sage" },
   { key: "general", label: "General / Permits", barColor: "bg-ink-secondary" },
 ];
@@ -235,7 +235,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
   return (
     <div className="space-y-5">
       {/* Relocation Summary Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-terracotta-border bg-terracotta-soft px-4 py-3.5">
         <div className="flex items-start gap-2.5">
           <CalendarRange
             className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
@@ -271,7 +271,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
             <button
               type="button"
               onClick={() => openAdd("relocation")}
-              className="rounded-md border border-terracotta-border bg-card px-3 py-1.5 text-xs font-medium text-terracotta-ink hover:bg-terracotta-soft"
+              className="rounded-button border border-terracotta-border bg-card px-3 py-1.5 text-xs font-medium text-terracotta-ink hover:bg-terracotta-soft"
             >
               Set Relocation Dates
             </button>
@@ -279,7 +279,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
           <button
             type="button"
             onClick={() => openAdd("kitchen")}
-            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+            className="inline-flex items-center gap-1.5 rounded-button bg-accent px-3.5 py-2 text-xs font-medium text-on-solid transition-colors hover:bg-accent-hover"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add Milestone</span>
@@ -290,7 +290,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
       {/* Horizontal Gantt-style Timeline */}
       <section
         aria-label="Renovation Gantt Timeline"
-        className="overflow-x-auto rounded-lg border border-hairline bg-card shadow-[var(--shadow-card)]"
+        className="overflow-x-auto rounded-card border border-hairline bg-card shadow-[var(--shadow-card)]"
       >
         <div className="min-w-[780px]">
           {/* Header ruler */}
@@ -382,7 +382,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                               <button
                                 type="button"
                                 onClick={() => openEdit(m)}
-                                className="rounded p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+                                className="rounded-button p-1 text-ink-muted hover:bg-subtle hover:text-ink"
                                 aria-label={`Edit ${m.title}`}
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -390,7 +390,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                               <button
                                 type="button"
                                 onClick={() => void handleDelete(m)}
-                                className="rounded p-1 text-ink-muted hover:bg-danger-soft hover:text-danger"
+                                className="rounded-button p-1 text-ink-muted hover:bg-danger-soft hover:text-danger"
                                 aria-label={`Delete ${m.title}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -448,7 +448,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                                   e.target.value as MilestoneStatus
                                 )
                               }
-                              className="rounded border border-input bg-card px-1.5 py-0.5 text-[10px] text-ink-secondary focus:border-accent focus:outline-none"
+                              className="rounded-control border border-input bg-card px-1.5 py-0.5 text-[10px] text-ink-secondary focus:border-accent focus:outline-none"
                             >
                               <option value="planned">Planned</option>
                               <option value="in_progress">In Progress</option>
@@ -489,7 +489,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                               width: `${toPctWidth(span.startDay, span.endDay)}%`,
                             }}
                             title={`${m.title}: ${formatDateRange(m.startDate, m.endDate)}`}
-                            className={`absolute z-10 h-7 overflow-hidden rounded-sm px-2 text-left text-[11px] font-medium text-white shadow-2xs transition-opacity hover:opacity-90 ${
+                            className={`absolute z-10 h-7 overflow-hidden rounded-bar px-2 text-left text-[11px] font-medium text-on-solid shadow-2xs transition-opacity hover:opacity-90 ${
                               m.status === "blocked"
                                 ? "bg-danger"
                                 : group.barColor
@@ -520,14 +520,14 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
           <h1
             id="milestone-dialog-title"
-            className="font-serif text-lg font-medium text-ink"
+            className="font-display text-lg text-ink"
           >
             {form.id ? "Edit Milestone" : "Add Timeline Milestone"}
           </h1>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+            className="rounded-button p-1 text-ink-muted hover:bg-subtle hover:text-ink"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -550,7 +550,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
               placeholder="e.g. Kitchen Demolition & Haul-Away"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
 
@@ -571,7 +571,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                     room: e.target.value as MilestoneRoom,
                   }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="kitchen">Kitchen</option>
                 <option value="master_bath">Master Bath</option>
@@ -595,7 +595,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                     status: e.target.value as MilestoneStatus,
                   }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="planned">Planned</option>
                 <option value="in_progress">In Progress</option>
@@ -621,7 +621,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, startDate: e.target.value }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
             <div>
@@ -638,7 +638,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, endDate: e.target.value }))
                 }
-                className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </div>
           </div>
@@ -656,7 +656,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
               value={form.owner}
               onChange={(e) => setForm((p) => ({ ...p, owner: e.target.value }))}
               placeholder="Century Bay Builders, Divino Arc, Homeowner…"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
 
@@ -673,7 +673,7 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
               value={form.notes}
               onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
               placeholder="Inspection requirements, water shutoff window, Airbnb check-out…"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
 
@@ -687,14 +687,14 @@ export function TimelineView({ initialMilestones }: TimelineViewProps) {
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-md border border-hairline bg-card px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-subtle"
+              className="rounded-button border border-hairline bg-card px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-button bg-accent px-4 py-2 text-sm font-medium text-on-solid hover:bg-accent-hover disabled:opacity-60"
             >
               {saving && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

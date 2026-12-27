@@ -82,7 +82,7 @@ export default async function DashboardPage() {
           <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-accent">
             Project Dossier
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-medium tracking-[-0.02em] text-ink">
+          <h1 className="mt-1 font-display text-3xl tracking-[-0.02em] text-ink">
             Renovation Overview
           </h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
@@ -93,21 +93,21 @@ export default async function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/documents"
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
+            className="inline-flex items-center gap-1.5 rounded-button border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
           >
             <FileText className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Upload PDF</span>
           </Link>
           <Link
             href="/compare"
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
+            className="inline-flex items-center gap-1.5 rounded-button border border-hairline bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-subtle"
           >
             <Scale className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Compare Items</span>
           </Link>
           <Link
             href="/timeline"
-            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+            className="inline-flex items-center gap-1.5 rounded-button bg-accent px-3 py-1.5 text-xs font-medium text-on-solid transition-colors hover:bg-accent-hover"
           >
             <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
             <span>View Timeline</span>
@@ -117,7 +117,7 @@ export default async function DashboardPage() {
 
       {/* Relocation banner */}
       {relocationRows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-terracotta-border bg-terracotta-soft px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-terracotta-border bg-terracotta-soft px-4 py-3">
           <div className="flex items-center gap-2.5 text-sm text-terracotta-ink">
             <CalendarRange
               className="h-4 w-4 shrink-0 text-terracotta"
@@ -146,12 +146,12 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href="/documents"
-          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
+          className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Vault Documents
           </p>
-          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
+          <p className="mt-1.5 font-display text-3xl tracking-tight text-ink tabular-nums">
             {summary.docCount}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -160,12 +160,12 @@ export default async function DashboardPage() {
         </Link>
         <Link
           href="/compare"
-          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
+          className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Open Decisions
           </p>
-          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
+          <p className="mt-1.5 font-display text-3xl tracking-tight text-ink tabular-nums">
             {summary.itemCount}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -174,12 +174,12 @@ export default async function DashboardPage() {
         </Link>
         <Link
           href="/timeline"
-          className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
+          className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-accent-border"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted">
             Active Milestones
           </p>
-          <p className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink tabular-nums">
+          <p className="mt-1.5 font-display text-3xl tracking-tight text-ink tabular-nums">
             {summary.milestoneCount}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -191,9 +191,9 @@ export default async function DashboardPage() {
       {/* Main grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-6">
-          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
+              <h2 className="font-display text-lg tracking-[-0.01em] text-ink">
                 Next Milestones
               </h2>
               <Link
@@ -241,9 +241,9 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
+              <h2 className="font-display text-lg tracking-[-0.01em] text-ink">
                 Open Appliance &amp; Material Decisions
               </h2>
               <Link
@@ -283,9 +283,9 @@ export default async function DashboardPage() {
         <div className="space-y-6 lg:col-span-6">
           <RagChatPanel compact heading="Quick RAG Ask" />
 
-          <section className="rounded-lg border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
+          <section className="rounded-card border border-hairline bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-medium tracking-[-0.01em] text-ink">
+              <h2 className="font-display text-lg tracking-[-0.01em] text-ink">
                 Recent Vault Documents
               </h2>
               <Link

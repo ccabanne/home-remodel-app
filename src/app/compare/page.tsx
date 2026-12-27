@@ -40,7 +40,7 @@ export default async function ComparePage() {
         <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-accent">
           Specifications &amp; Sourcing
         </p>
-        <h1 className="mt-1 font-serif text-3xl font-medium tracking-[-0.02em] text-ink">
+        <h1 className="mt-1 font-display text-3xl tracking-[-0.02em] text-ink">
           Appliance &amp; Material Comparison
         </h1>
         <p className="mt-1.5 text-sm text-ink-secondary">

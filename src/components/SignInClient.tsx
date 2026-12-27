@@ -4,6 +4,7 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { AlertTriangle, Home, Lock, ShieldCheck } from "lucide-react";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 interface SignInClientProps {
   googleConfigured: boolean;
@@ -46,13 +47,16 @@ export function SignInClient({
 
   return (
     <div className="mx-auto flex min-h-[82dvh] max-w-md flex-col items-center justify-center px-4">
-      <div className="w-full rounded-lg border border-hairline bg-card p-8 shadow-[var(--shadow-card)]">
+      <div className="mb-3 flex w-full justify-end">
+        <ThemeSwitcher showLabel />
+      </div>
+      <div className="w-full rounded-card border border-hairline bg-card p-8 shadow-[var(--shadow-card)]">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-md bg-ink text-accent-soft">
+          <div className="flex h-11 w-11 items-center justify-center rounded-control bg-brand text-brand-fg">
             <Home className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-serif text-xl font-medium tracking-tight text-ink">
+            <h1 className="font-display text-xl tracking-tight text-ink">
               Renovation Command Center
             </h1>
             <p className="text-[10.5px] uppercase tracking-[0.09em] text-ink-muted">
@@ -74,7 +78,7 @@ export function SignInClient({
         {(error || devError) && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-soft p-3 text-sm text-danger"
+            className="mb-5 flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
@@ -90,7 +94,7 @@ export function SignInClient({
           <button
             type="button"
             onClick={() => signIn("google", { callbackUrl })}
-            className="flex w-full items-center justify-center gap-2.5 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+            className="flex w-full items-center justify-center gap-2.5 rounded-button bg-accent px-4 py-2.5 text-sm font-medium text-on-solid transition-colors hover:bg-accent-hover"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             <span>Sign in with Google</span>
@@ -98,7 +102,7 @@ export function SignInClient({
         )}
 
         {!googleConfigured && !localDevLoginEnabled && (
-          <div className="rounded-md border border-hairline bg-elevated p-3.5 text-xs text-ink-secondary">
+          <div className="rounded-control border border-hairline bg-elevated p-3.5 text-xs text-ink-secondary">
             Set <code className="font-mono text-ink">GOOGLE_CLIENT_ID</code>,{" "}
             <code className="font-mono text-ink">GOOGLE_CLIENT_SECRET</code>,{" "}
             <code className="font-mono text-ink">NEXTAUTH_SECRET</code>, and{" "}
@@ -131,7 +135,7 @@ export function SignInClient({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="homeowner@example.com"
                 autoComplete="email"
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                className="w-full rounded-control border border-input bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
               <span className="field-error">
                 Enter a valid email address (e.g. you@example.com).
@@ -140,7 +144,7 @@ export function SignInClient({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-md border border-accent-border bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-soft-hover disabled:opacity-60"
+              className="w-full rounded-button border border-accent-border bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-soft-hover disabled:opacity-60"
             >
               {submitting ? "Verifying allowlist..." : "Continue in Local Dev"}
             </button>
